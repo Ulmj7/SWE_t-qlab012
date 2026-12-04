@@ -92,3 +92,41 @@ Shortest counterexample: initial=1, events=[insertCoin, turnCrank], invariants=[
 `dispensingLastGumballConsumesCoin` тест эхний нөөц 1 байх машиныг үүсгэж, `insertCoin` → `turnCrank` дарааллыг давтсан. Машин `SOLD_OUT` төлөвт шилжсэн боловч `assertFalse(machine.hasCoin())` шалгалтад хүлээсэн утга `false`, бодит утга `true` байсан.
 
 [`mvn test -Dtest=GumballMachineTest` гаралт](results/mvn-test-regression-red.txt) · `Tests run: 17, Failures: 1, Errors: 0, Skipped: 0` · `BUILD FAILURE`
+
+### D2. Зоосыг зарцуулж, I3-ыг сэргээсэн нь
+
+`turnCrank()` бохь амжилттай гаргасан бүрд зоос зарцуулагдана. Тиймээс `hasCoin = false` оноолтыг үлдэгдлээс хамаарах салааллын өмнө шилжүүлсэн. Ингэснээр `READY`-гээс `IDLE` руу болон `SOLD_OUT` руу шилжихэд хоёуланд нь зоос үлдэхгүй.
+
+```diff
+diff --git a/src/main/java/mn/edu/must/sqat/GumballMachine.java b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+index f43ac6d..4372a2e 100644
+--- a/src/main/java/mn/edu/must/sqat/GumballMachine.java
++++ b/src/main/java/mn/edu/must/sqat/GumballMachine.java
+@@ -60,8 +60,8 @@ public class GumballMachine {
+         if (state != State.READY) return false;
+         gumballs--;
+         dispensed++;
++        hasCoin = false;
+         if (gumballs > 0) {
+-            hasCoin = false;
+             state = State.IDLE;
+         } else {
+             state = State.SOLD_OUT;
+```
+
+[`mvn test -Dtest=ExplorerTest` гаралт](results/checker-clean.txt) · `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0` · `BUILD SUCCESS`
+
+```text
+Checked sequences: 4095
+Violating sequences: 0
+```
+
+[`mvn clean test` гаралт](results/mvn-test-final.txt) · `Tests run: 18, Failures: 0, Errors: 0, Skipped: 0` · `BUILD SUCCESS`
+
+Эцсийн ажиллуулалтад `GumballMachineTest`-ийн 17 тест бүгд тэнцэж, D1-д унасан `dispensingLastGumballConsumesCoin` тест ногоон болсон.
+
+«Гүн 5 хүртэл зөрчилгүй» гэдэг нь шалгасан хүрээнд I1–I3 биелснийг харуулна. Энэ дүн нь 5-аас урт дараалал, эхний нөөцийн өөр утга, `refill(2)`-оос өөр оролтод програм алдаагүй байх баталгаа болохгүй. Мөн checker үйлдлийн буцаах утга болон гаргасан бохины тоог инвариантаар шалгаагүй.
+
+## Дүгнэлт
+
+FSM-ээс тест гаргахад шилжилт, нөхцөл тус бүрд ямар оролт өгч, ямар үр дүн хүлээхийг тодорхойлсон. Ингэснээр шилжилт бүрийн буцаах утга, очих төлөв, бохины тоог тусад нь шалгаж чадсан. Инвариант шалгалт нь өгөгдсөн хүрээний бүх дарааллын төгсгөлд төлөв ба өгөгдөл хоорондоо нийцэж байгаа эсэхийг шалгасан. Энэ хайлт шилжилтийн тестээр туулсан боловч шалгаагүй I3 зөрчлийг олж, хамгийн богино дарааллыг регресс тест болгох боломж өгсөн. TLA+ хэлээр эх төлөвүүд, шилжилтүүд, инвариантуудыг Java хэрэгжүүлэлтээс тусдаа математик загвараар тодорхойлж болно. TLC нь боломжит төлөвийн олонлог нь төгсгөлөг загварт хүрч болох төлөвүүдийг шавхан шалгах замаар C хэсгийн баталгаажуулалтыг илүү том загварт өргөтгөнө. Тэр шалгалтын дүн загварт хамаарах тул Java хэрэгжүүлэлт загварын дагуу ажиллаж буй эсэхийг тестүүдээр мөн шалгана. [TLA+ ба TLC-ийн албан ёсны тайлбар](https://lamport.azurewebsites.net/tla/tools.html)
