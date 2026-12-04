@@ -86,6 +86,16 @@ class GumballMachineTest {
     }
 
     @Test
+    void dispensingLastGumballConsumesCoin() {
+        GumballMachine machine = new GumballMachine(1);
+
+        assertTrue(machine.insertCoin());
+        assertTrue(machine.turnCrank());
+        assertEquals(SOLD_OUT, machine.getState());
+        assertFalse(machine.hasCoin(), "A sold-out machine must not retain the coin");
+    }
+
+    @Test
     void readyRefillAddsStockAndStaysReady() {
         GumballMachine machine = readyMachine(3);
 

@@ -84,3 +84,11 @@ Shortest counterexample: initial=1, events=[insertCoin, turnCrank], invariants=[
 ```
 
 Эхний нөөц 1 байхад `insertCoin` → `turnCrank` гэсэн хоёр алхмын дараа машин `SOLD_OUT` төлөвт орсон ч `hasCoin` үнэн хэвээр үлдэж I3 зөрчсөн. B хэсгийн `readyTurnCrankOnLastGumballMakesSoldOut` тест яг энэ дарааллыг туулсан. Тэр тест `true` буцаасан эсэх, `SOLD_OUT` төлөв, үлдэгдэл 0, гаргасан бохь 1 болсон эсэхийг шалгасан тул `hasCoin`-ийн зөрчлийг илрүүлээгүй.
+
+## D. Регресс тест ба засвар
+
+### D1. Засварын өмнөх регресс
+
+`dispensingLastGumballConsumesCoin` тест эхний нөөц 1 байх машиныг үүсгэж, `insertCoin` → `turnCrank` дарааллыг давтсан. Машин `SOLD_OUT` төлөвт шилжсэн боловч `assertFalse(machine.hasCoin())` шалгалтад хүлээсэн утга `false`, бодит утга `true` байсан.
+
+[`mvn test -Dtest=GumballMachineTest` гаралт](results/mvn-test-regression-red.txt) · `Tests run: 17, Failures: 1, Errors: 0, Skipped: 0` · `BUILD FAILURE`
