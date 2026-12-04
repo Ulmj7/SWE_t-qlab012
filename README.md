@@ -45,3 +45,28 @@ stateDiagram-v2
 ```
 
 Диаграмд 13 үйлдлийн шилжилт болон байгуулагчийн 2 эхлэлийн шилжилт орсон. Дурын төлөвт `refill(n)`-ийн `n <= 0` нөхцөлд машин хэвээр үлдэж, `false` буцаана. Энэ дүрэм 13 шилжилтийн тоонд тусдаа нэмэгдэхгүй.
+
+## B. Шилжилтийн тестүүд
+
+| № | Эх төлөв | Үйлдэл | Нөхцөл | Очих төлөв | Тестийн метод |
+| --- | --- | --- | --- | --- | --- |
+| Э1 | Эхлэл | `new GumballMachine(n)` | `n > 0` | IDLE | `startsIdleWithStock` |
+| Э2 | Эхлэл | `new GumballMachine(n)` | `n == 0` | SOLD_OUT | `startsSoldOutWithNoStock` |
+| 1 | IDLE | `insertCoin` | — | READY | `idleInsertCoinMakesReady` |
+| 2 | IDLE | `ejectCoin` | — | IDLE | `idleEjectCoinIsIgnored` |
+| 3 | IDLE | `turnCrank` | — | IDLE | `idleTurnCrankIsIgnored` |
+| 4 | IDLE | `refill(n)` | `n > 0` | IDLE | `idleRefillAddsStock` |
+| 5 | READY | `insertCoin` | — | READY | `readyInsertCoinIsRejected` |
+| 6 | READY | `ejectCoin` | — | IDLE | `readyEjectCoinReturnsToIdle` |
+| 7 | READY | `turnCrank` | `gumballs > 1` | IDLE | `readyTurnCrankWithStockReturnsToIdle` |
+| 8 | READY | `turnCrank` | `gumballs == 1` | SOLD_OUT | `readyTurnCrankOnLastGumballMakesSoldOut` |
+| 9 | READY | `refill(n)` | `n > 0` | READY | `readyRefillAddsStockAndStaysReady` |
+| 10 | SOLD_OUT | `insertCoin` | — | SOLD_OUT | `soldOutInsertCoinIsRejected` |
+| 11 | SOLD_OUT | `ejectCoin` | — | SOLD_OUT | `soldOutEjectCoinIsIgnored` |
+| 12 | SOLD_OUT | `turnCrank` | — | SOLD_OUT | `soldOutTurnCrankIsIgnored` |
+| 13 | SOLD_OUT | `refill(n)` | `n > 0` | IDLE | `soldOutRefillRestoresIdle` |
+| Нэмэлт | Дурын төлөв | `refill(n)` | `n <= 0` | Өөрчлөлтгүй | `nonPositiveRefillLeavesEveryStateUnchanged` |
+
+[`mvn clean test` гаралт](results/mvn-test-B.txt) · `Tests run: 16, Failures: 0, Errors: 0, Skipped: 0` · `BUILD SUCCESS`
+
+Сонгосон оролтуудад 13 шилжилт бүрийн очих төлөв, буцаах утга, бохины үлдэгдэл болон гаргасан тоо загвартай таарсан. Эхлэлийн хоёр нөхцөл болон буруу хэмжээгээр нөөц нэмэх дүрмийг мөн шалгасан. Үйлдлүүдийн бусад дараалалд эдгээр үр дүн давтагдах эсэх, эсвэл шилжилт бүрийн дараа бүх инвариант биелэх эсэхийг энэ ажиллуулалт батлахгүй.
